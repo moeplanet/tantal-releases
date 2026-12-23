@@ -1,0 +1,19 @@
+name: release
+on:
+  push:
+    branches: [main]
+    paths: ['v*/**']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for d in v*/; do
+            v=${d%/}
+            gh release view "$v" >/dev/null 2>&1 || gh release create "$v" "$v"/* --title "Tantal ${v#v}" --notes "Tantal ${v#v}" --latest
+          done
